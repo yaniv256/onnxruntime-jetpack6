@@ -1,0 +1,13 @@
+diff --git a/onnxruntime/contrib_ops/cuda/math/matmul_block_scaled_fp4.cu b/onnxruntime/contrib_ops/cuda/math/matmul_block_scaled_fp4.cu
+index dfb75d7a51..4b26e85582 100644
+--- a/onnxruntime/contrib_ops/cuda/math/matmul_block_scaled_fp4.cu
++++ b/onnxruntime/contrib_ops/cuda/math/matmul_block_scaled_fp4.cu
+@@ -926,6 +926,8 @@ int MatMulBlockQuantizedFp4WeightGemvMaxM(int k, const cudaDeviceProp& device_pr
+ #else
+   ORT_UNUSED_PARAMETER(k);
+   ORT_UNUSED_PARAMETER(device_prop);
++  // CUDA < 12.8: the namespace-scope constant above is inside the CUDA_VERSION >= 12080 block.
++  constexpr int kFp4ScalarGemvMaxM = 8;
+ #endif
+   return kFp4ScalarGemvMaxM;
+ }

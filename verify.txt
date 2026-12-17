@@ -1,0 +1,70 @@
+lib/libonnxruntime.so.1.31.1: OK
+lib/libonnxruntime_providers_cuda.so: OK
+lib/libonnxruntime_providers_shared.so: OK
+lib/libonnxruntime_providers_tensorrt.so: OK
+total 167740
+-rwxr-xr-x 1 1007 1009  34334200 Jan  1  2000 libonnxruntime.so.1.31.1
+-rwxr-xr-x 1 1007 1009 136241264 Jan  1  2000 libonnxruntime_providers_cuda.so
+-rwxr-xr-x 1 1007 1009      8168 Jan  1  2000 libonnxruntime_providers_shared.so
+-rwxr-xr-x 1 1007 1009   1168008 Jan  1  2000 libonnxruntime_providers_tensorrt.so
+== libonnxruntime.so.1.31.1
+ELF 64-bit LSB shared object, ARM aarch64, version 1 (SYSV), dynamically linked, BuildID[sha1]=3dd0670f9bb5afbe6ed9c3852
+0x0000000000000001 (NEEDED)             Shared library: [libstdc++.so.6]
+0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]
+0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+0x0000000000000001 (NEEDED)             Shared library: [ld-linux-aarch64.so.1]
+0x000000000000000e (SONAME)             Library soname: [libonnxruntime.so.1]
+0x000000000000001d (RUNPATH)            Library runpath: [$ORIGIN]
+== libonnxruntime_providers_cuda.so
+ELF 64-bit LSB shared object, ARM aarch64, version 1 (SYSV), dynamically linked, BuildID[sha1]=3cffabe1527ba551442e30fff
+0x0000000000000001 (NEEDED)             Shared library: [libcublasLt.so.12]
+0x0000000000000001 (NEEDED)             Shared library: [libcublas.so.12]
+0x0000000000000001 (NEEDED)             Shared library: [libcudart.so.12]
+0x0000000000000001 (NEEDED)             Shared library: [libcuda.so.1]
+0x0000000000000001 (NEEDED)             Shared library: [libstdc++.so.6]
+0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]
+0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+0x0000000000000001 (NEEDED)             Shared library: [ld-linux-aarch64.so.1]
+== libonnxruntime_providers_shared.so
+ELF 64-bit LSB shared object, ARM aarch64, version 1 (SYSV), dynamically linked, BuildID[sha1]=17f7eedcd8ecc2ddcbe8ecc51
+0x000000000000000e (SONAME)             Library soname: [libonnxruntime_providers_shared.so]
+== libonnxruntime_providers_tensorrt.so
+ELF 64-bit LSB shared object, ARM aarch64, version 1 (SYSV), dynamically linked, BuildID[sha1]=e24492fadddf5b436a48d6918
+0x0000000000000001 (NEEDED)             Shared library: [libcublas.so.12]
+0x0000000000000001 (NEEDED)             Shared library: [libnvinfer.so.10]
+0x0000000000000001 (NEEDED)             Shared library: [libnvonnxparser.so.10]
+0x0000000000000001 (NEEDED)             Shared library: [libcudart.so.12]
+0x0000000000000001 (NEEDED)             Shared library: [libcudnn.so.9]
+0x0000000000000001 (NEEDED)             Shared library: [libstdc++.so.6]
+0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]
+0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+0x0000000000000001 (NEEDED)             Shared library: [ld-linux-aarch64.so.1]
+== host x86 path / x86-64 references:
+libonnxruntime.so.1.31.1: /w/ort/build/Linux/Release/_deps/abseil_cpp-src/absl/base/internal/low_level_alloc.cc
+libonnxruntime.so.1.31.1: /w/ort/build/Linux/Release/_deps/abseil_cpp-src/absl/base/internal/spinlock.h
+libonnxruntime.so.1.31.1: /w/ort/build/Linux/Release/_deps/abseil_cpp-src/absl/container/internal/raw_hash_set.cc
+libonnxruntime.so.1.31.1: /w/ort/build/Linux/Release/_deps/abseil_cpp-src/absl/debugging/internal/address_is_readable.cc
+libonnxruntime.so.1.31.1: /w/ort/build/Linux/Release/_deps/abseil_cpp-src/absl/debugging/internal/elf_mem_image.cc
+libonnxruntime_providers_cuda.so: /home/scratch.jdemouth_sw/devtech/stable_diffusion/fmha-flash-attention/./src
+libonnxruntime_providers_cuda.so: /home/scratch.jdemouth_sw/devtech/stable_diffusion/fmha-flash-attention/./src/fmha
+libonnxruntime_providers_cuda.so: /home/scratch.jdemouth_sw/devtech/stable_diffusion/fmha-flash-attention/generated
+libonnxruntime_providers_cuda.so: /home/scratch.jdemouth_sw/devtech/stable_diffusion/fmha_v2/./src
+libonnxruntime_providers_cuda.so: /home/scratch.jdemouth_sw/devtech/stable_diffusion/fmha_v2/./src/fmha
+libonnxruntime_providers_tensorrt.so: /w/ort/build/Linux/Release/_deps/abseil_cpp-src/absl/base/internal/low_level_alloc.cc
+libonnxruntime_providers_tensorrt.so: /w/ort/build/Linux/Release/_deps/abseil_cpp-src/absl/base/internal/spinlock.h
+libonnxruntime_providers_tensorrt.so: /w/ort/build/Linux/Release/_deps/abseil_cpp-src/absl/debugging/internal/address_is_readable.cc
+libonnxruntime_providers_tensorrt.so: /w/ort/build/Linux/Release/_deps/abseil_cpp-src/absl/debugging/internal/elf_mem_image.cc
+libonnxruntime_providers_tensorrt.so: /w/ort/build/Linux/Release/_deps/abseil_cpp-src/absl/debugging/internal/vdso_support.cc
+== sm archs in CUDA provider:
+    307 sm_87
+== API version:
+VERS_1.31.1
+1.31.1
+VERS_1.31.1
+== max GLIBC symbol version:
+libonnxruntime.so.1.31.1: GLIBC_2.34
+libonnxruntime_providers_cuda.so: GLIBC_2.34
+libonnxruntime_providers_tensorrt.so: GLIBC_2.34
