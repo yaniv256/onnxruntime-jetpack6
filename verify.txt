@@ -2,13 +2,13 @@ lib/libonnxruntime.so.1.31.1: OK
 lib/libonnxruntime_providers_cuda.so: OK
 lib/libonnxruntime_providers_shared.so: OK
 lib/libonnxruntime_providers_tensorrt.so: OK
-total 167740
--rwxr-xr-x 1 1007 1009  34334200 Jan  1  2000 libonnxruntime.so.1.31.1
+total 164144
+-rwxr-xr-x 1 1007 1009  30645696 Jan  1  2000 libonnxruntime.so.1.31.1
 -rwxr-xr-x 1 1007 1009 136241264 Jan  1  2000 libonnxruntime_providers_cuda.so
 -rwxr-xr-x 1 1007 1009      8168 Jan  1  2000 libonnxruntime_providers_shared.so
 -rwxr-xr-x 1 1007 1009   1168008 Jan  1  2000 libonnxruntime_providers_tensorrt.so
 == libonnxruntime.so.1.31.1
-ELF 64-bit LSB shared object, ARM aarch64, version 1 (SYSV), dynamically linked, BuildID[sha1]=3dd0670f9bb5afbe6ed9c3852
+ELF 64-bit LSB shared object, ARM aarch64, version 1 (SYSV), dynamically linked, BuildID[sha1]=20e4754aa41fb9fe4a94c7d9d
 0x0000000000000001 (NEEDED)             Shared library: [libstdc++.so.6]
 0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]
 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
@@ -68,3 +68,30 @@ VERS_1.31.1
 libonnxruntime.so.1.31.1: GLIBC_2.34
 libonnxruntime_providers_cuda.so: GLIBC_2.34
 libonnxruntime_providers_tensorrt.so: GLIBC_2.34
+== RUNPATH/RPATH per library:
+libonnxruntime.so.1.31.1: RUNPATH)            Library runpath: [$ORIGIN]
+libonnxruntime_providers_cuda.so: none
+libonnxruntime_providers_shared.so: none
+libonnxruntime_providers_tensorrt.so: none
+== /opt/l4t strings (expect none):
+libonnxruntime.so.1.31.1: 0
+libonnxruntime_providers_cuda.so: 0
+libonnxruntime_providers_shared.so: 0
+libonnxruntime_providers_tensorrt.so: 0
+== telemetry strings (expect 0 each):
+libonnxruntime.so.1.31.1 events.data.microsoft.com: 0
+libonnxruntime.so.1.31.1 OneCollector: 0
+libonnxruntime.so.1.31.1 TelemetrySystem: 0
+libonnxruntime.so.1.31.1 telemetry_1ds: 0
+libonnxruntime_providers_cuda.so events.data.microsoft.com: 0
+libonnxruntime_providers_cuda.so OneCollector: 0
+libonnxruntime_providers_cuda.so TelemetrySystem: 0
+libonnxruntime_providers_cuda.so telemetry_1ds: 0
+libonnxruntime_providers_shared.so events.data.microsoft.com: 0
+libonnxruntime_providers_shared.so OneCollector: 0
+libonnxruntime_providers_shared.so TelemetrySystem: 0
+libonnxruntime_providers_shared.so telemetry_1ds: 0
+libonnxruntime_providers_tensorrt.so events.data.microsoft.com: 0
+libonnxruntime_providers_tensorrt.so OneCollector: 0
+libonnxruntime_providers_tensorrt.so TelemetrySystem: 0
+libonnxruntime_providers_tensorrt.so telemetry_1ds: 0

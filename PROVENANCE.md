@@ -23,7 +23,7 @@ c36d2f89c2e0ed03af3f8635d2b6d3a3fc8483b1d00ea7b6b5d0380c216efa74  build.log
 - cudnn-frontend: ORT's own pin, `cmake/deps.txt:61` = `v1.27.0.zip;1e4c9a464d3437e388ab0163f3be068dba783c08`.
 - CCCL: no FetchContent; the CUDA 12.6 toolkit's CCCL 2.5.0 (`CCCL_VERSION 2005000`) in both the aarch64 target and the
   x86_64 host include dirs.
-- Recipe origin: an internal native-build script (build-ort-jetson.sh, included here)
+- CI reference: heycode `origin/ci/ort-jetson-cuda126` @ `bfcd101c2de7ec6af45787cc288e901ac9a3f5d5`
   (`scripts/build-ort-jetson.sh` copied to `build-ort-jetson.sh`; original sha256
   `29cf5f84638f3f0a44a93dc7cf6e06cee02007d4a3c24246ea9613f2670d662d`, local copy after the 1-line fix
   `9cec23903de0457d1016420b6b1235980de09f5561d77314d87e9bbfe802a835`).
@@ -468,3 +468,117 @@ are strings inside NVIDIA's prebuilt fmha cubins that ship in the ORT source tre
 is NEEDED by the TensorRT provider; the CUDA provider loads cuDNN at runtime (`NV_CUDNN_FRONTEND_USE_DYNAMIC_LOADING`; the
 string `libcudnn.so.9` is present in it). `libcuda.so.1` comes from the L4T driver on the device. Max GLIBC symbol
 version 2.34 (≤ 2.35 on JetPack 6).
+
+
+## 2026-12-16 (CST) / 2026-12-17 (UTC) — rebuild with telemetry compiled OUT
+
+**Reason.** Privacy: the owner wants no data leaving the device. The artifact above
+(`ef05b3e3…451e8`) had ORT's 1DS telemetry linked in — `strings` on `libonnxruntime.so.1.31.1` found
+`https://mobile.events.data.microsoft.com/OneCollector/1.0`, `Microsoft::Applications::Events::TelemetrySystem` and
+`telemetry_1ds.cc`. Cause: ORT 1.31's `build.py` defaults `use_telemetry=True` (see `use_telemetry=True` in the
+Namespace dumps in `build.log`) and emits `-Donnxruntime_USE_TELEMETRY=ON -Donnxruntime_TELEMETRY_BACKEND=1DS`.
+Our engine's `with_telemetry(false)` only disables it at runtime; the owner wants the code absent.
+
+**Change (`build.sh`, now sha256 `b62a0be447490aa86f9e5153ce92f415710ea70c610cf8f5fc78fe5038718ace`).**
+- build.py: added `--no_telemetry` (`tools/ci_build/build_args.py:891-896`, sets `use_telemetry=False`). The deprecated
+  `--use_telemetry` flag (`:897-901`, which forces it ON) is not passed.
+- `--cmake_extra_defines` gained `onnxruntime_USE_TELEMETRY=OFF onnxruntime_TELEMETRY_BACKEND=AUTO`. build.py always
+  emits `TELEMETRY_BACKEND=1DS` (`build.py:472-475`) even with `--no_telemetry`; the extra defines come later on the
+  cmake line and win. With `USE_TELEMETRY=OFF`, `onnxruntime_USE_1DS_TELEMETRY` stays OFF (`cmake/CMakeLists.txt:198-204`).
+- `inner` now fails before compiling unless `CMakeCache.txt` has `onnxruntime_USE_TELEMETRY:BOOL=OFF` and no
+  `onnxruntime_TELEMETRY_BACKEND:STRING=1DS`.
+- `LOG` variable (default `build.log`) so this run logs to `build-telemetry-off.log`. The old `build.log` is left as is,
+  so its sha256 above still matches.
+- `verify` adds per-library RUNPATH, `/opt/l4t` string counts and telemetry string counts.
+- Unchanged: the CI script with the pipefail fix (`build-ort-jetson.sh` sha256 `9cec2390…a835`), the toolchain file with
+  the implicit-sysroot RUNPATH handling (`docker/aarch64-jetson.cmake` sha256 `0e15ad21…f8e8`), patches 1-4, image
+  `sha256:8e1e8512…7e79`, JOBS=6, `--memory 16g --memory-swap 16g --cpus 6`.
+- Driver: `run-telemetry-off.sh` (sha256 `3670f9d6cad5d50265a19a7f3fc3ac160babf521f3759ea6df1aea33ec63caa7`) runs
+  `build.sh start`, waits on the container, then always removes it.
+
+**Source.** `ort/` had been removed by `build.sh clean`, so it was cloned again with `build.sh source`. The tag check
+passed: `ORT 1.31.1 at 6af1a932e2286d5c58166085d24c68783033edee`. The build tree is new; only ccache was reused.
+
+**Configure (from `build-telemetry-off.log`).** build.py Namespace: `use_telemetry=False`. Telemetry defines on the cmake
+line, in order: `-Donnxruntime_USE_TELEMETRY=OFF -Donnxruntime_TELEMETRY_BACKEND=1DS … -Donnxruntime_USE_TELEMETRY=OFF
+-Donnxruntime_TELEMETRY_BACKEND=AUTO`. Resulting `CMakeCache.txt`:
+```
+onnxruntime_TELEMETRY_BACKEND:STRING=AUTO
+onnxruntime_USE_TELEMETRY:BOOL=OFF
+onnxruntime_USE_WINDOWS_TELEMETRY:BOOL=OFF
+ONNXRUNTIME_TELEMETRY_TENANT_TOKEN:STRING=
+```
+`_deps/` has no `matsdk*` or curl subproject. Ninja has 2074 edges; the telemetry-on tree also built
+`_deps/matsdk_curl-build/…/libcurl.a`, the 1DS SDK's own copy of libcurl.
+
+**Run.** Container start 2026-12-17T04:45:08Z, end 04:47:34Z, rc=0. In-container wall time 146 s; host wall time 148 s.
+cgroup `memory.peak` = 3646455808 B (3.40 GiB, page cache included) against the 16 GiB cap. ccache:
+1790 / 1793 compile hits (99.83 %; 601 direct, 1189 preprocessed), 3 misses. Cache size 0.21 / 5.00 GB.
+
+**Packaging.** `./build.sh package`, the same as for the earlier artifact (CI `package` step with the pipefail fix).
+Log: `package-telemetry-off.log`. The earlier artifact was renamed, not deleted, and its .sha256 was rewritten to match
+the new name. `sha256sum -c` passes:
+```
+ef05b3e3cc9953b44536adbdcef4f1f7fa9ca05e2f0ef57519e14ad73ac451e8  onnxruntime-linux-aarch64-cuda-jp6-1.31.1.telemetry-on.tgz
+```
+
+**New artifact** (`out/onnxruntime-linux-aarch64-cuda-jp6-1.31.1.tgz`, 82001949 bytes, recorded in `out/…tgz.sha256`):
+```
+2f58003a393f89efafcb398a5d7b6b0c421e57cccb70cd3ae1e8a3ea62af5816  onnxruntime-linux-aarch64-cuda-jp6-1.31.1.tgz
+```
+Build log:
+```
+61bf7e9629d96ea9fa64a4daa7e5e3772e4dae1f2a058a7677bf0e9dd59cb71c  build-telemetry-off.log
+```
+`libonnxruntime.so.1.31.1` shrank from 34334200 to 30645696 bytes (BuildID `20e4754a…`). `libonnxruntime_providers_cuda.so`,
+`_tensorrt.so` and `_shared.so` have the same sizes and BuildIDs as before (`3cffabe1…`, `e24492fa…`, `17f7eedc…`).
+
+**Verification** (`./build.sh verify` in the image on the extracted new tgz; full output in `verify-telemetry-off.txt`,
+sha256 `956a0d759d085beca63f4f9359f44c9b19af64ad3dce11b6a4fa20ceb16fadbc`). SHA256SUMS: all 4 libs OK. NEEDED/SONAME are
+identical to the earlier verification. Tail:
+```
+== sm archs in CUDA provider:
+    307 sm_87
+== API version:
+VERS_1.31.1
+1.31.1
+VERS_1.31.1
+== max GLIBC symbol version:
+libonnxruntime.so.1.31.1: GLIBC_2.34
+libonnxruntime_providers_cuda.so: GLIBC_2.34
+libonnxruntime_providers_tensorrt.so: GLIBC_2.34
+== RUNPATH/RPATH per library:
+libonnxruntime.so.1.31.1: RUNPATH)            Library runpath: [$ORIGIN]
+libonnxruntime_providers_cuda.so: none
+libonnxruntime_providers_shared.so: none
+libonnxruntime_providers_tensorrt.so: none
+== /opt/l4t strings (expect none):
+libonnxruntime.so.1.31.1: 0
+libonnxruntime_providers_cuda.so: 0
+libonnxruntime_providers_shared.so: 0
+libonnxruntime_providers_tensorrt.so: 0
+== telemetry strings (expect 0 each):
+libonnxruntime.so.1.31.1 events.data.microsoft.com: 0
+libonnxruntime.so.1.31.1 OneCollector: 0
+libonnxruntime.so.1.31.1 TelemetrySystem: 0
+libonnxruntime.so.1.31.1 telemetry_1ds: 0
+libonnxruntime_providers_cuda.so events.data.microsoft.com: 0
+libonnxruntime_providers_cuda.so OneCollector: 0
+libonnxruntime_providers_cuda.so TelemetrySystem: 0
+libonnxruntime_providers_cuda.so telemetry_1ds: 0
+libonnxruntime_providers_shared.so events.data.microsoft.com: 0
+libonnxruntime_providers_shared.so OneCollector: 0
+libonnxruntime_providers_shared.so TelemetrySystem: 0
+libonnxruntime_providers_shared.so telemetry_1ds: 0
+libonnxruntime_providers_tensorrt.so events.data.microsoft.com: 0
+libonnxruntime_providers_tensorrt.so OneCollector: 0
+libonnxruntime_providers_tensorrt.so TelemetrySystem: 0
+libonnxruntime_providers_tensorrt.so telemetry_1ds: 0
+```
+Positive control: the same `strings -a | grep -c` run on the old library from the `.telemetry-on.tgz` gives
+`events.data.microsoft.com: 2`, `OneCollector: 2`, `TelemetrySystem: 120`, `telemetry_1ds: 3`, `libcurl: 5`. The new
+library gives 0 for each, and `libcurl` is 0 in every library. The remaining `https://` strings (11 / 4 / 0 / 1) are
+operator-schema and documentation URLs (numpy, wikipedia, arxiv, docs.nvidia.com, RE2 wiki). They are not endpoints.
+
+No GitHub Actions run, nothing run on the Jetson, nothing pushed or uploaded. After the run, `docker ps` lists no
+`ort-jetson-*` container; the only running containers are the unrelated `yaniv256/gpu-worker` ones.

@@ -13,13 +13,15 @@ See [Releases](../../releases). `onnxruntime-linux-aarch64-cuda-jp6-1.31.1.tgz`:
 
 | file | size | sha256 |
 |---|---|---|
-| archive | 83621243 | `ef05b3e3cc9953b44536adbdcef4f1f7fa9ca05e2f0ef57519e14ad73ac451e8` |
-| lib/libonnxruntime.so.1.31.1 | 34334200 | `0a00ffd812f66f2382ee77b0d20dcd9924f837f462c48a94834fd33f479b29ad` |
+| archive | 82001949 | `2f58003a393f89efafcb398a5d7b6b0c421e57cccb70cd3ae1e8a3ea62af5816` |
+| lib/libonnxruntime.so.1.31.1 | 30645696 | `2249ee9357e4df6e6a6f2fe29dfcb424ae54e44fa46ddd400eec00900d44033b` |
 | lib/libonnxruntime_providers_shared.so | 8168 | `50b0b8745aa32215b54ec0b0b51e064227376d96d88f2454d4c74a5abccdaed6` |
 | lib/libonnxruntime_providers_cuda.so | 136241264 | `f6ec389666bd0ac4c7ef71876a7b7be4396b22fe3b932a5ad0641fe699f69122` |
 | lib/libonnxruntime_providers_tensorrt.so | 1168008 | `cbfc79465a7d5e88929b87705d8937afcc6a102c8e8186a2585bf89b2f6a71ca` |
 
 The archive also contains ONNX Runtime's `LICENSE`, `ThirdPartyNotices.txt`, `VERSION_NUMBER` and `SHA256SUMS`.
+
+**Telemetry is compiled out** (`onnxruntime_USE_TELEMETRY=OFF`): no Microsoft 1DS telemetry code or collector endpoint is in any library. The first upload (archive sha256 `ef05b3e3…ac451e8`) had 1DS compiled in and is withdrawn; see `PROVENANCE.md`.
 
 **No NVIDIA libraries are bundled.** The providers link against the CUDA, cuBLAS, cuDNN and TensorRT already installed by JetPack 6 (`libcudart.so.12`, `libcublas(Lt).so.12`, `libcudnn.so.9`, `libnvinfer.so.10`, `libnvonnxparser.so.10`). `libonnxruntime.so` has `RUNPATH $ORIGIN`, so keep the four libraries in one directory. The highest GLIBC symbol version required is 2.34.
 
