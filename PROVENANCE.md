@@ -582,3 +582,9 @@ operator-schema and documentation URLs (numpy, wikipedia, arxiv, docs.nvidia.com
 
 No GitHub Actions run, nothing run on the Jetson, nothing pushed or uploaded. After the run, `docker ps` lists no
 `ort-jetson-*` container; the only running containers are the unrelated `yaniv256/gpu-worker` ones.
+
+### Note (2026-12-17, from Cloister's on-device verification of 2f58003a…)
+
+`libonnxruntime_providers_cuda.so` contains 51 copies of one host path:
+`/home/scratch.svc_compute_arch/release/cuda_toolkit/r11.8/x86_64/.../targets/x86_64-linux/include`.
+This is NVIDIA's build-farm path, embedded in prebuilt kernels from the CUDA 11.8 era. It is not this build host's path and not a load path. It belongs to the same class as the fmha cubin strings. It is listed here so that later reviews don't chase it again.
